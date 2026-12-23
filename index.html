@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0F1115" />
+  <title>Catatan Keuangan</title>
+  <style>
+    :root {
+      --bg: #0F1115;
+      --card: #171A21;
+      --card-2: #1E222B;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --line: rgba(255, 255, 255, 0.09);
+      --gold: #D4AF6A;
+      --gold-text: #14110B;
+      --masuk: #34D399;
+      --keluar: #F87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .hero {
+      background:
+        radial-gradient(circle at top right, rgba(212, 175, 106, 0.16), transparent 55%),
+        var(--card);
+      border-color: rgba(212, 175, 106, 0.28);
+    }
+
+    .label-sm {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .saldo-utama {
+      font-size: 30px;
+      font-weight: 700;
+      margin: 4px 0 12px;
+      letter-spacing: -0.02em;
+      color: #FFF9EC;
+    }
+
+    .ringkasan {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .ringkasan .val {
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .masuk { color: var(--masuk); }
+    .keluar { color: var(--keluar); }
+
+    .saldo-awal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .saldo-awal-row strong {
+      color: var(--gold);
+    }
+
+    .saldo-awal-edit {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .saldo-awal-edit.active {
+      display: grid;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 115px minmax(0, 1fr);
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .row-2 > *,
+    .saldo-awal-edit > * {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .quick-amounts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-quick {
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .btn-quick:hover {
+      border-color: rgba(212, 175, 106, 0.55);
+      color: var(--gold);
+    }
+
+    input, select, button {
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      padding: 11px 12px;
+      background: var(--card-2);
+      color: var(--text);
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    input::placeholder {
+      color: #6B7280;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(212, 175, 106, 0.65);
+      outline-offset: -1px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--gold-text);
+      border-color: var(--gold);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+    }
+
+    .riwayat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .riwayat-head h2 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-width: 0;
+    }
+
+    .item-ket {
+      font-size: 14px;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-kanan {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .item-nominal {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .item-sisa {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-hapus {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 4px 6px;
+      width: auto;
+    }
+
+    .footer-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card hero">
+      <div class="label-sm">Sisa Uang Saat Ini</div>
+      <div class="saldo-utama" id="sisaUang">Rp 1.000.000</div>
+
+      <div class="ringkasan">
+        <div>
+          <div class="label-sm">Total Masuk</div>
+          <div class="val masuk" id="totalMasuk">Rp 0</div>
+        </div>
+        <div>
+          <div class="label-sm">Total Keluar</div>
+          <div class="val keluar" id="totalKeluar">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="saldo-awal-row">
+        <span>Saldo awal: <strong id="labelSaldoAwal">Rp 1.000.000</strong></span>
+        <button type="button" class="btn-ghost" id="btnToggleAwal">Ubah</button>
+      </div>
+
+      <div class="saldo-awal-edit" id="formSaldoAwal">
+        <input type="text" id="inputSaldoAwal" inputmode="numeric" autocomplete="off" placeholder="Contoh: 1.000.000" />
+        <button type="button" class="btn-primary" id="btnSimpanAwal">Simpan</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <form id="formTransaksi">
+        <div class="row-2">
+          <select id="jenis" aria-label="Jenis transaksi">
+            <option value="keluar">Keluar (-)</option>
+            <option value="masuk">Masuk (+)</option>
+          </select>
+          <input type="text" id="nominal" inputmode="numeric" autocomplete="off" placeholder="Nominal (10.000)" required />
+        </div>
+
+        <div class="quick-amounts">
+          <button type="button" class="btn-quick" data-value="10000">10.000</button>
+          <button type="button" class="btn-quick" data-value="20000">20.000</button>
+          <button type="button" class="btn-quick" data-value="50000">50.000</button>
+          <button type="button" class="btn-quick" data-value="100000">100.000</button>
+        </div>
+
+        <input type="text" id="keterangan" placeholder="Keterangan (misal: kopi, bensin)" required />
+        <button type="submit" class="btn-primary">Catat</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="riwayat-head">
+        <h2>Riwayat</h2>
+        <span class="label-sm" id="jumlahItem">0 catatan</span>
+      </div>
+      <div class="list" id="daftarTransaksi"></div>
+    </section>
+
+    <section class="footer-actions">
+      <button type="button" id="btnExport">Export CSV</button>
+      <button type="button" id="btnReset">Reset Data</button>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "catatan_keuangan_v1";
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { saldoAwal: 1000000, transaksi: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          saldoAwal: Number(parsed.saldoAwal) >= 0 ? Number(parsed.saldoAwal) : 1000000,
+          transaksi: Array.isArray(parsed.transaksi) ? parsed.transaksi : []
+        };
+      } catch {
+        return { saldoAwal: 1000000, transaksi: [] };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function parseAngka(teks) {
+      const digits = String(teks || "").replace(/\D/g, "");
+      return digits ? Number(digits) : 0;
+    }
+
+    function formatTitik(angka) {
+      const n = Math.max(0, Math.floor(Number(angka) || 0));
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function pasangFormatRibuan(inputEl) {
+      inputEl.addEventListener("input", () => {
+        const angka = parseAngka(inputEl.value);
+        inputEl.value = angka > 0 ? formatTitik(angka) : "";
+      });
+    }
+
+    function formatRp(angka) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(angka);
+    }
+
+    function hitungRunningBalance() {
+      let saldo = state.saldoAwal;
+      let totalMasuk = 0;
+      let totalKeluar = 0;
+
+      const items = state.transaksi.map((t) => {
+        if (t.jenis === "masuk") {
+          saldo += t.nominal;
+          totalMasuk += t.nominal;
+        } else {
+          saldo -= t.nominal;
+          totalKeluar += t.nominal;
+        }
+        return { ...t, sisaSetelah: saldo };
+      });
+
+      return { items, saldoAkhir: saldo, totalMasuk, totalKeluar };
+    }
+
+    function render() {
+      const { items, saldoAkhir, totalMasuk, totalKeluar } = hitungRunningBalance();
+
+      document.getElementById("sisaUang").textContent = formatRp(saldoAkhir);
+      document.getElementById("totalMasuk").textContent = formatRp(totalMasuk);
+      document.getElementById("totalKeluar").textContent = formatRp(totalKeluar);
+      document.getElementById("labelSaldoAwal").textContent = formatRp(state.saldoAwal);
+      document.getElementById("inputSaldoAwal").value = state.saldoAwal > 0 ? formatTitik(state.saldoAwal) : "";
+      document.getElementById("jumlahItem").textContent = `${items.length} catatan`;
+
+      const container = document.getElementById("daftarTransaksi");
+      if (items.length === 0) {
+        container.innerHTML = '<div class="empty">Belum ada transaksi.</div>';
+        return;
+      }
+
+      container.innerHTML = [...items]
+        .reverse()
+        .map((t) => {
+          const isMasuk = t.jenis === "masuk";
+          const tanda = isMasuk ? "+" : "-";
+          return `
+            <div class="item">
+              <div>
+                <div class="item-ket">${escapeHtml(t.keterangan)}</div>
+                <div class="item-meta">${escapeHtml(t.tanggal)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div class="item-kanan">
+                  <div class="item-nominal ${isMasuk ? "masuk" : "keluar"}">${tanda}${formatRp(t.nominal)}</div>
+                  <div class="item-sisa">Sisa: ${formatRp(t.sisaSetelah)}</div>
+                </div>
+                <button type="button" class="btn-hapus" onclick="hapusTransaksi('${t.id}')" title="Hapus">✕</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function hapusTransaksi(id) {
+      state.transaksi = state.transaksi.filter((t) => t.id !== id);
+      saveState();
+      render();
+    }
+
+    const inputSaldoAwal = document.getElementById("inputSaldoAwal");
+    const inputNominal = document.getElementById("nominal");
+    pasangFormatRibuan(inputSaldoAwal);
+    pasangFormatRibuan(inputNominal);
+
+    document.querySelectorAll(".btn-quick").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nilai = Number(btn.dataset.value);
+        inputNominal.value = formatTitik(nilai);
+        document.getElementById("keterangan").focus();
+      });
+    });
+
+    document.getElementById("btnToggleAwal").addEventListener("click", () => {
+      document.getElementById("formSaldoAwal").classList.toggle("active");
+    });
+
+    document.getElementById("btnSimpanAwal").addEventListener("click", () => {
+      const val = parseAngka(inputSaldoAwal.value);
+      state.saldoAwal = val;
+      saveState();
+      document.getElementById("formSaldoAwal").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("formTransaksi").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const jenis = document.getElementById("jenis").value;
+      const nominal = parseAngka(inputNominal.value);
+      const keterangan = document.getElementById("keterangan").value.trim();
+
+      if (!keterangan || nominal <= 0) return;
+
+      const tanggal = new Date().toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      state.transaksi.push({
+        id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+        jenis,
+        nominal,
+        keterangan,
+        tanggal
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById("jenis").value = jenis;
+      render();
+    });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const { items } = hitungRunningBalance();
+      const rows = [
+        ["Tanggal", "Jenis", "Keterangan", "Nominal", "Sisa Saldo"],
+        ...items.map((t) => [
+          t.tanggal,
+          t.jenis === "masuk" ? "Masuk" : "Keluar",
+          t.keterangan,
+          t.jenis === "masuk" ? t.nominal : -t.nominal,
+          t.sisaSetelah
+        ])
+      ];
+
+      const csv = rows
+        .map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "catatan-keuangan.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("Hapus semua transaksi dan kembalikan saldo awal ke Rp 1.000.000?")) return;
+      state = { saldoAwal: 1000000, transaksi: [] };
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
