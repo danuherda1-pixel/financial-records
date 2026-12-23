@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Keuangan" />
+  <!-- Ganti icon.jpeg dengan nama file foto ikon 1:1 kamu di repo baru -->
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.jpeg?v=1" />
+  <title>Catatan & Analisis Keuangan</title>
+  <style>
+    :root {
+      --bg: #0F1115;
+      --card: #171A21;
+      --card-2: #1F242D;
+      --line: #282E3A;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --gold: #D4AF6A;
+      --masuk: #34D399;
+      --keluar: #F87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 48px;
+      max-width: 520px;
+      margin: 0 auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    header p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .month-picker {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      color-scheme: dark;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .saldo-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .saldo-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 6px 0 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sum-box {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .sum-box small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .sum-box span {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .txt-masuk { color: var(--masuk); }
+    .txt-keluar { color: var(--keluar); }
+
+    h2.sec-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .type-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .type-btn.active.keluar {
+      border-color: var(--keluar);
+      color: var(--keluar);
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .type-btn.active.masuk {
+      border-color: var(--masuk);
+      color: var(--masuk);
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 14px;
+      color-scheme: dark;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--gold);
+      color: #0F1115;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .analisis-row {
+      margin-bottom: 12px;
+    }
+
+    .analisis-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .analisis-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .analisis-label .kat-name {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .analisis-label .kat-val {
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--gold);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 10px;
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tx-info {
+      min-width: 0;
+    }
+
+    .tx-title {
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-del {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Catatan Keuangan</h1>
+      <p>Ringkasan & analisis pengeluaran</p>
+    </div>
+    <input type="month" id="filterBulan" class="month-picker" />
+  </header>
+
+  <section class="card">
+    <div class="saldo-label">Sisa Bulan Ini</div>
+    <div class="saldo-val" id="saldoTotal">Rp 0</div>
+    <div class="summary-grid">
+      <div class="sum-box">
+        <small>Pemasukan</small>
+        <span class="txt-masuk" id="totalMasuk">Rp 0</span>
+      </div>
+      <div class="sum-box">
+        <small>Pengeluaran</small>
+        <span class="txt-keluar" id="totalKeluar">Rp 0</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="sec-title">Tambah Transaksi</h2>
+    <div class="type-toggle">
+      <button type="button" class="type-btn active keluar" data-tipe="keluar">Pengeluaran</button>
+      <button type="button" class="type-btn masuk" data-tipe="masuk">Pemasukan</button>
+    </div>
+    <form id="txForm">
+      <div class="field" id="kategoriWrap">
+        <label for="kategoriInput">Kategori Pengeluaran</label>
+        <select id="kategoriInput">
+          <option value="Kebutuhan Pokok">Kebutuhan Pokok (Makan, Tagihan)</option>
+          <option value="Keperluan">Keperluan & Operasional (Bensin, Kerja)</option>
+          <option value="Kesehatan">Kesehatan & Fisik (Gym, Obat)</option>
+          <option value="Sosial & Hiburan">Sosial & Hiburan (Kopi, Nongkrong)</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nominalInput">Nominal (Rp)</label>
+        <input type="number" id="nominalInput" inputmode="numeric" placeholder="Contoh: 25000" required />
+      </div>
+      <div class="field">
+        <label for="catatanInput">Catatan</label>
+        <input type="text" id="catatanInput" placeholder="Contoh: Makan siang / Bensin" required />
+      </div>
+      <div class="field">
+        <label for="tanggalInput">Tanggal</label>
+        <input type="date" id="tanggalInput" required />
+      </div>
+      <button type="submit" class="btn-primary">Simpan Transaksi</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="sec-title">
+      <span>Analisis Pengeluaran</span>
+      <span id="analisisTotal" class="txt-keluar" style="font-size:12px;">Rp 0</span>
+    </h2>
+    <div id="analisisList"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="sec-title">
+      <span>Riwayat Transaksi</span>
+      <button type="button" class="btn-secondary" id="exportCsv">Export CSV</button>
+    </h2>
+    <div id="txList"></div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "keuangan_v2_data";
+    let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let currentTipe = "keluar";
+
+    const filterBulan = document.getElementById("filterBulan");
+    const tanggalInput = document.getElementById("tanggalInput");
+    const kategoriWrap = document.getElementById("kategoriWrap");
+
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+
+    filterBulan.value = `${yyyy}-${mm}`;
+    tanggalInput.value = `${yyyy}-${mm}-${dd}`;
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    document.querySelectorAll(".type-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTipe = btn.dataset.tipe;
+        kategoriWrap.style.display = currentTipe === "keluar" ? "block" : "none";
+      });
+    });
+
+    document.getElementById("txForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const nominal = Number(document.getElementById("nominalInput").value);
+      const catatan = document.getElementById("catatanInput").value.trim();
+      const tanggal = tanggalInput.value;
+      const kategori = currentTipe === "keluar"
+        ? document.getElementById("kategoriInput").value
+        : "Pemasukan";
+
+      if (!nominal || nominal <= 0 || !catatan || !tanggal) return;
+
+      data.unshift({
+        id: Date.now(),
+        tipe: currentTipe,
+        kategori,
+        nominal,
+        catatan,
+        tanggal
+      });
+
+      saveData();
+      document.getElementById("nominalInput").value = "";
+      document.getElementById("catatanInput").value = "";
+      filterBulan.value = tanggal.slice(0, 7);
+      render();
+    });
+
+    filterBulan.addEventListener("change", render);
+
+    function hapusTransaksi(id) {
+      data = data.filter(item => item.id !== id);
+      saveData();
+      render();
+    }
+
+    function render() {
+      const bulanAktif = filterBulan.value;
+      const filtered = data
+        .filter(item => item.tanggal.startsWith(bulanAktif))
+        .sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.id - a.id);
+
+      const masuk = filtered
+        .filter(t => t.tipe === "masuk")
+        .reduce((sum, t) => sum + Number(t.nominal), 0);
+      const keluarItems = filtered.filter(t => t.tipe === "keluar");
+      const keluar = keluarItems.reduce((sum, t) => sum + Number(t.nominal), 0);
+
+      document.getElementById("totalMasuk").textContent = formatRupiah(masuk);
+      document.getElementById("totalKeluar").textContent = formatRupiah(keluar);
+      document.getElementById("saldoTotal").textContent = formatRupiah(masuk - keluar);
+      document.getElementById("analisisTotal").textContent = formatRupiah(keluar);
+
+      // Render Analisis Pengeluaran
+      const analisisList = document.getElementById("analisisList");
+      if (keluarItems.length === 0 || keluar === 0) {
+        analisisList.innerHTML = `<div class="empty">Belum ada pengeluaran di bulan ini.</div>`;
+      } else {
+        const rekap = {};
+        keluarItems.forEach(t => {
+          const kat = t.kategori || "Lainnya";
+          rekap[kat] = (rekap[kat] || 0) + Number(t.nominal);
+        });
+        const urut = Object.entries(rekap).sort((a, b) => b[1] - a[1]);
+        analisisList.innerHTML = urut.map(([nama, jumlah]) => {
+          const persen = ((jumlah / keluar) * 100).toFixed(1);
+          return `
+            <div class="analisis-row">
+              <div class="analisis-label">
+                <span class="kat-name">${nama}</span>
+                <span class="kat-val">${formatRupiah(jumlah)} (${persen}%)</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width:${persen}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Render Riwayat Transaksi
+      const txList = document.getElementById("txList");
+      if (filtered.length === 0) {
+        txList.innerHTML = `<div class="empty">Belum ada transaksi di bulan ini.</div>`;
+      } else {
+        txList.innerHTML = filtered.map(t => `
+          <div class="tx-item">
+            <div class="tx-info">
+              <div class="tx-title">${t.catatan}</div>
+              <div class="tx-meta">${t.tanggal} • ${t.kategori}</div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amount ${t.tipe === "masuk" ? "txt-masuk" : "txt-keluar"}">
+                ${t.tipe === "masuk" ? "+" : "-"}${formatRupiah(t.nominal)}
+              </span>
+              <button type="button" class="btn-del" onclick="hapusTransaksi(${t.id})">Hapus</button>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      if (data.length === 0) return;
+      const rows = [["Tanggal", "Tipe", "Kategori", "Catatan", "Nominal"]];
+      data.forEach(t => rows.push([t.tanggal, t.tipe, t.kategori, `"${t.catatan.replace(/"/g, '""')}"`, t.nominal]));
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `keuangan-${filterBulan.value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+  </script>
+</body>
+</html>
